@@ -4,8 +4,18 @@ import { Controller, FormProvider, useForm } from 'react-hook-form';
 import type { SignUpFormValues } from './model/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signUpSchema } from './model/validator';
+import { useSignUpApi } from './api';
+import { toast } from 'react-toastify';
+import { getMessageFromError } from '@/6-shared/lib/common';
+import { useNavigate } from 'react-router';
+import { useAuthContext } from '@/6-shared/lib/authContext';
+import { HTTPError } from 'ky';
 
 export const SignUp: FC = () => {
+    const navigate = useNavigate();
+
+    const { login } = useAuthContext();
+
     const form = useForm<SignUpFormValues>({
         defaultValues: {
             name: '',
@@ -16,6 +26,8 @@ export const SignUp: FC = () => {
         resolver: zodResolver(signUpSchema),
     });
 
+    const { mutateAsync, isPending } = useSignUpApi();
+
     const {
         formState: { errors, isValid, isSubmitted },
         control,
@@ -23,7 +35,28 @@ export const SignUp: FC = () => {
     } = form;
 
     const submitHandler = async (formValues: SignUpFormValues) => {
-        console.log({ formValues });
+        try {
+            const response = await mutateAsync(formValues);
+
+            if ('user' in response) {
+                login({
+                    accessToken: response.accessToken,
+                    refreshToken: '',
+                    userId: response.user.id,
+                    name: '',
+                });
+            }
+
+            toast.success('Вы успешно зарегистрировались в системе');
+
+            navigate('/');
+        } catch (error) {
+            if (error instanceof HTTPError) {
+                toast.error(error.message);
+            } else {
+                toast.error(getMessageFromError(error) || 'Ошибка при регистрации');
+            }
+        }
     };
 
     return (
@@ -78,7 +111,7 @@ export const SignUp: FC = () => {
                             />
                         )}
                     />
-                    <Button disabled={isSubmitted && !isValid} type="submit" variant="contained">
+                    <Button loading={isPending} disabled={isSubmitted && !isValid} type="submit" variant="contained">
                         Submit
                     </Button>
                 </Container>

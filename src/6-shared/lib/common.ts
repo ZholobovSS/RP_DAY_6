@@ -15,5 +15,10 @@ export function isPlainObject(value: unknown): value is Record<PropertyKey, unkn
     return prototype === null || prototype === Object.getPrototypeOf({});
 }
 
-export const getMessageFromError = (error: unknown) =>
-    isPlainObject(error) && hasOwnProperty(error, 'message') && typeof error.message === 'string' && error.message;
+export const getMessageFromError = (error: unknown) => {
+    // eslint-disable-next-line no-debugger
+    debugger;
+    return (
+        isPlainObject(error) && hasOwnProperty(error, 'message') && typeof error.message === 'string' && error.message
+    );
+};

@@ -1,7 +1,10 @@
+import { useAuthContext } from '@/6-shared/lib/authContext';
 import { AppBar, Box, Link, Toolbar, Typography } from '@mui/material';
 import type { FC } from 'react';
 
 export const Header: FC = () => {
+    const { accessToken } = useAuthContext();
+
     return (
         <AppBar
             position="static"
@@ -21,17 +24,23 @@ export const Header: FC = () => {
                         Профиль
                     </Link>
 
-                    <Link href="/signUp" sx={{ mx: 1 }}>
-                        SignUp
-                    </Link>
+                    {!accessToken && (
+                        <Link href="/signUp" sx={{ mx: 1 }}>
+                            SignUp
+                        </Link>
+                    )}
 
-                    <Link href="/signIn" sx={{ mx: 1 }}>
-                        SignIn
-                    </Link>
+                    {!accessToken && (
+                        <Link href="/signIn" sx={{ mx: 1 }}>
+                            SignIn
+                        </Link>
+                    )}
 
-                    <Link href="/signOut" sx={{ mx: 1 }}>
-                        SignOut
-                    </Link>
+                    {accessToken && (
+                        <Link href="/signOut" sx={{ mx: 1 }}>
+                            SignOut
+                        </Link>
+                    )}
                 </Box>
             </Toolbar>
         </AppBar>

@@ -6,6 +6,9 @@ import { SignUpPage } from '@/2-pages/SignUp';
 import { App } from '../App';
 import { SignInPage } from '@/2-pages/SignIn';
 import { SignOutPage } from '@/2-pages/SignOut';
+import { withProtection } from '@/6-shared/lib/withProtection';
+import { useContextAuthStrategy } from '@/6-shared/lib/useContextAuthStrategy';
+import { ProtectionWrapper } from '@/6-shared/ui/ProtectionWrapper';
 
 export const router = createBrowserRouter([
     {
@@ -18,7 +21,11 @@ export const router = createBrowserRouter([
             },
             {
                 path: 'profile',
-                element: <ProfilePage />,
+                element: (
+                    <ProtectionWrapper useAuthStrategy={useContextAuthStrategy}>
+                        <ProfilePage />
+                    </ProtectionWrapper>
+                ),
             },
             {
                 path: 'signUp',

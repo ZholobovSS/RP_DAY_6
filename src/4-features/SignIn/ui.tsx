@@ -5,8 +5,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { signInSchema } from './model/validator';
 import type { SignInFormValues } from './model/types';
+import { useSignInApi } from './api';
+import { useLocation, useNavigate } from 'react-router';
+import { useAuthContext } from '@/6-shared/lib/authContext';
+import { toast } from 'react-toastify';
+import { getMessageFromError } from '@/6-shared/lib/common';
 
 export const SignIn: FC = () => {
+    const navigate = useNavigate();
+
+    const { login } = useAuthContext();
+
     const form = useForm<SignInFormValues>({
         defaultValues: {
             email: '',
@@ -22,8 +31,29 @@ export const SignIn: FC = () => {
         handleSubmit,
     } = form;
 
+    const { mutateAsync, isPending } = useSignInApi();
+
+    const location = useLocation();
+
     const submitHandler = async (formValues: SignInFormValues) => {
-        console.log({ formValues });
+        try {
+            const response = await mutateAsync(formValues);
+
+            if ('user' in response) {
+                login({
+                    accessToken: response.accessToken,
+                    refreshToken: '',
+                    userId: response.user.id,
+                    name: '',
+                });
+            }
+
+            toast.success('Вы успешно вошли в системе');
+
+            navigate(location.state.from ?? '/');
+        } catch (error) {
+            toast.error(getMessageFromError(error) || 'Ошибка при аунтефикации');
+        }
     };
 
     return (
@@ -64,7 +94,7 @@ export const SignIn: FC = () => {
                             />
                         )}
                     />
-                    <Button disabled={isSubmitted && !isValid} type="submit" variant="contained">
+                    <Button loading={isPending} disabled={isSubmitted && !isValid} type="submit" variant="contained">
                         Submit
                     </Button>
                 </Container>
